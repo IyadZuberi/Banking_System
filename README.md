@@ -1,12 +1,43 @@
-# Banking System
+<h1 align="center">Banking System</h1>
 
-[![Tests](https://github.com/IyadZuberi/Banking_System/actions/workflows/tests.yml/badge.svg)](https://github.com/IyadZuberi/Banking_System/actions/workflows/tests.yml)
+<p align="center">
+  <b>A Java 17 desktop banking app with a modern Swing interface: accounts, standing orders, an audit trail and staff roles.</b>
+</p>
 
-A Java 17 desktop banking application with a modern Swing interface. Staff sign in, manage customers and branches, open **current**, **ISA** and **savings** accounts, move money, set up **standing orders**, freeze or close accounts and export statements. Each account type enforces its own rules, a daily run pays standing orders and posts interest and fees, and every action is written to an **audit trail**.
+<p align="center">
+  <a href="https://github.com/IyadZuberi/Banking_System/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/IyadZuberi/Banking_System/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="Java 17" src="https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white">
+  <img alt="Maven" src="https://img.shields.io/badge/build-Maven-C71A36?logo=apachemaven&logoColor=white">
+  <img alt="Swing" src="https://img.shields.io/badge/UI-Swing%20%2B%20FlatLaf-blue">
+  <img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-green">
+</p>
 
-![Dashboard](docs/images/dashboard.png)
+<p align="center">
+  <img src="docs/images/dashboard.png" width="900" alt="Dashboard">
+</p>
 
-Built for a Year 2 object-oriented programming module, where the design grew step by step from a single address class to a full polymorphic account hierarchy.
+---
+
+## Table of contents
+- [What it does](#what-it-does)
+- [Features](#features)
+- [Account rules](#account-rules)
+- [Screens](#screens)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Tech stack](#tech-stack)
+- [Roadmap](#roadmap)
+- [Team](#team)
+- [Licence](#licence)
+
+---
+
+## What it does
+
+Staff sign in, manage customers and branches, open **current**, **ISA** and **savings** accounts, move money, set up **standing orders**, freeze or close accounts and export statements. Each account type enforces its own rules, a daily run pays standing orders and posts interest and fees, and every action is written to an **audit trail**.
+
+Built as an object-oriented design project, where the design grew step by step from a single address class to a full polymorphic account hierarchy.
 
 ## Features
 - **Three account types** sharing one abstract `Account` class, each overriding only its own rules (polymorphism).
@@ -42,7 +73,20 @@ A frozen account refuses every deposit, withdrawal and transfer. A closed accoun
 |---|---|
 | ![Customers](docs/images/customers.png) | ![Audit trail](docs/images/audit.png) |
 
-## Run it
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["ui/<br/>Swing screens + Java2D charts<br/>no business rules"] -- "calls, shows result or error" --> B["service/Bank<br/>every operation and rule<br/>(takes a Clock)"]
+  B --> M["model/<br/>Account (template method)<br/>CurrentAccount, IsaAccount, SavingsAccount<br/>Customer, Branch, StandingOrder, Money"]
+  B --> S["security/<br/>Role, UserDirectory<br/>PBKDF2 PasswordHasher"]
+  B --> A["AuditEntry<br/>who did what, when"]
+  B -- "atomic save / load" --> J[("store/JsonStore<br/>JSON in ~/.banking-system")]
+  B --> X["StatementExporter<br/>CSV"]
+```
+
+## Getting started
+Requirements: JDK 17 or newer and Maven.
 Requirements: JDK 17 or newer and Maven.
 
 ```
@@ -52,13 +96,13 @@ java -jar target/banking-system.jar
 
 On the first start you create the administrator account. Choose **File > Load demo data** to fill an empty bank with fictional branches, customers, a standing order and some history. Data lives in `~/.banking-system`; use `--data FOLDER` to keep it somewhere else.
 
-## Run the tests
+### Run the tests
 ```
 mvn test
 ```
 The same command runs on GitHub for every push (see `.github/workflows/tests.yml`).
 
-## How it is organised
+## Project structure
 ```
 src/main/java/bank/
   model/      Account, CurrentAccount, IsaAccount, SavingsAccount, Customer, Branch,
@@ -76,6 +120,29 @@ Design choices worth a look:
 - **Testable time.** `Bank` takes a `Clock`, so tests (and the demo data) can say what "today" is.
 - **Validation before mutation.** Transfers and opening deposits validate every step before changing any balance.
 - **Charts without a library.** The bar and line charts are about 100 lines each of Java2D.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Language | Java 17 |
+| UI | Swing with FlatLaf, Java2D charts |
+| Persistence | JSON via Jackson (atomic saves) |
+| Security | Salted PBKDF2 password hashes, role-based permissions |
+| Build and tests | Maven, JUnit 5, GitHub Actions |
+
+## Roadmap
+
+- [x] Current, ISA and savings accounts with their own rules
+- [x] Standing orders, end-of-day run, audit trail, staff roles
+- [x] Statements with CSV export and balance-history chart
+- [x] Automated tests and CI
+- [ ] Further account types (the template-method design means one new class each)
+- [ ] A database instead of JSON files, if data volume ever needs it
+
+## Team
+
+Built by [@IyadZuberi](https://github.com/IyadZuberi).
 
 ## Licence
 MIT. See [LICENSE](LICENSE).
